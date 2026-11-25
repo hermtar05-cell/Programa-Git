@@ -1,0 +1,9 @@
+node_modules/
+dist/
+dist-ssr/
+.env
+.env.local
+Thumbs.db
+.DS_Store
+.vscode/
+*.log

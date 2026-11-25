@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>SURIAVES - Sistema de Gestión y POS Móvil</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --bg-brown: #3d1c06;
+      --bg-brown-dark: #291203;
+      --yellow-primary: #f5ab00;
+      --yellow-hover: #d99600;
+      --bg-light: #faf8f5;
+      --card-bg: #ffffff;
+      --text-dark: #2c2c2c;
+      --text-muted: #6c757d;
+      --border-color: #e2e8f0;
+      --green-success: #28a745;
+      --red-danger: #dc3545;
+      --bottom-bar-height: 64px;
+      --header-height: 58px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-light);
+      color: var(--text-dark);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      padding-bottom: var(--bottom-bar-height);
+    }
+
+    /* BARRA SUPERIOR IDÉNTICA */
+    .topbar {
+      height: var(--header-height);
+      background-color: var(--bg-brown);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      color: white;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      border-bottom: 2px solid var(--yellow-primary);
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .menu-toggle-btn {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      transition: background 0.2s;
+    }
+    .menu-toggle-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .topbar-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .status-badge {
+      background-color: var(--green-success);
+      color: white;
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+
+    .user-profile {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .user-avatar {
+      width: 32px;
+      height: 32px;
+      background-color: var(--yellow-primary);
+      color: var(--bg-brown);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+
+    /* MENÚ LATERAL DESLIZABLE (DRAWER MÓVIL) */
+    .drawer-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(2px);
+      z-index: 60;
+      display: none;
+    }
+    .drawer-overlay.active {
+      display: block;
+    }
+
+    .sidebar-drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 280px;
+      background-color: var(--bg-brown);
+      background-image: radial-gradient(rgba(245, 171, 0, 0.08) 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-right: 5px solid var(--yellow-primary);
+      box-shadow: 4px 0 20px rgba(0, 0, 0, 0.4);
+      z-index: 70;
+      transform: translateX(-100%);
+      transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .sidebar-drawer.open {
+      transform: translateX(0);
+    }
+
+    .brand-header {
+      padding: 24px 16px 14px;
+      text-align: center;
+      position: relative;
+    }
+
+    .close-drawer-btn {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: rgba(255,255,255,0.1);
+      border: none;
+      color: white;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+
+    .brand-logo-img {
+      width: 110px;
+      height: auto;
+      margin: 0 auto 8px;
+      display: block;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.4));
+    }
+
+    .brand-slogan {
+      font-size: 15px;
+      font-weight: bold;
+      color: #ffffff;
+      margin-top: 4px;
+      position: relative;
+      display: inline-block;
+    }
+    .brand-slogan::after {
+      content: '';
+      display: block;
+      width: 100%;
+      height: 3px;
+      background-color: var(--yellow-primary);
+      border-radius: 4px;
+      margin-top: 2px;
+    }
+
+    .nav-menu {
+      list-style: none;
+      margin-top: 16px;
+      padding: 0 10px;
+      flex-grow: 1;
+    }
+
+    .nav-item {
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      color: #ebdcd0;
+      font-size: 14.5px;
+      font-weight: 600;
+      border-radius: 10px;
+      margin-bottom: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .nav-item:active {
+      transform: scale(0.98);
+    }
+
+    .nav-item.active {
+      background-color: var(--yellow-primary);
+      color: var(--bg-brown);
+      font-weight: 800;
+      box-shadow: 0 4px 10px rgba(245, 171, 0, 0.3);
+    }
+
+    .nav-item i {
+      width: 20px;
+      text-align: center;
+      font-size: 16px;
+    }
+
+    .sidebar-footer {
+      padding: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(0, 0, 0, 0.15);
+    }
+
+    .logout-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      color: #ffffff;
+      background-color: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 9px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* CONTENEDOR PRINCIPAL */
+    .content {
+      padding: 16px;
+      flex-grow: 1;
+    }
+
+    .view-section {
+      display: none;
+      animation: fadeIn 0.18s ease-in-out;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .page-header {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    @media (min-width: 640px) {
+      .page-header {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+      }
+    }
+
+    .page-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #1a1a1a;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .page-subtitle {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    /* CARDS & GRIDS */
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 480px) {
+      .grid-cards {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background-color: var(--card-bg);
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: white;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+    }
+
+    .stat-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .stat-info h3 {
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .stat-info p {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 8px;
+    }
+
+    /* TABLAS SCROLLABLES CON TOUCH SUAVE */
+    .table-container {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin: 0 -4px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      min-width: 540px; /* Para permitir scroll horizontal seguro en pantallas pequeñas */
+    }
+
+    th {
+      background-color: #f8f9fa;
+      text-align: left;
+      padding: 9px 10px;
+      font-weight: 600;
+      color: var(--text-dark);
+      border-bottom: 2px solid var(--border-color);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border-color);
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    .badge {
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: bold;
+      display: inline-block;
+    }
+
+    .badge-success { background-color: #d4edda; color: #155724; }
+    .badge-danger { background-color: #f8d7da; color: #721c24; }
+    .badge-warning { background-color: #fff3cd; color: #856404; }
+    .badge-info { background-color: #d1ecf1; color: #0c5460; }
+
+    /* CONTROLES DE FORMULARIO */
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #444;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
+      background: white;
+    }
+
+    .form-control:focus {
+      border-color: var(--yellow-primary);
+    }
+
+    textarea.form-control {
+      resize: vertical;
+      min-height: 64px;
+    }
+
+    /* BOTONES */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-block { width: 100%; }
+    .btn-primary { background-color: var(--yellow-primary); color: var(--bg-brown); }
+    .btn-primary:hover { background-color: var(--yellow-hover); }
+    .btn-secondary { background-color: #e9ecef; color: var(--text-dark); }
+    .btn-danger { background-color: var(--red-danger); color: white; }
+
+    /* POS Y ELEMENTOS DE PAGO */
+    .product-list { display: flex; flex-direction: column; gap: 10px; }
+    .product-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 8px;
+      background: #faf8f5;
+    }
+
+    .qty-controls { display: flex; align-items: center; border: 1px solid var(--border-color); border-radius: 6px; background: white; }
+    .qty-btn { width: 30px; height: 30px; background: #f8f9fa; border: none; cursor: pointer; font-weight: bold; font-size: 14px; }
+    .qty-input { width: 34px; text-align: center; border: none; font-size: 13px; font-weight: bold; }
+
+    .payment-methods { display: flex; flex-direction: column; gap: 8px; margin-bottom: 15px; }
+    .payment-option {
+      display: flex; align-items: center; gap: 10px; padding: 12px;
+      border: 1px solid var(--border-color); border-radius: 8px; cursor: pointer;
+      background: white;
+    }
+    .payment-option input { accent-color: var(--bg-brown); transform: scale(1.1); }
+
+    .summary-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 13px; }
+    .summary-row.total { font-size: 16px; font-weight: bold; border-top: 2px solid var(--border-color); margin-top: 8px; padding-top: 10px; }
+
+    /* BARRA INFERIOR DE ACCESO RÁPIDO PARA MÓVIL */
+    .bottom-quick-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: var(--bottom-bar-height);
+      background-color: var(--bg-brown);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      border-top: 2px solid var(--yellow-primary);
+      z-index: 45;
+      padding: 0 4px;
+    }
+
+    .bar-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: #d1c0b3;
+      font-size: 10.5px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      height: 100%;
+    }
+
+    .bar-item.active {
+      color: var(--yellow-primary);
+      font-weight: 700;
+    }
+
+    .bar-item i {
+      font-size: 17px;
+    }
+
+    .bar-item.highlight {
+      background: var(--yellow-primary);
+      color: var(--bg-brown);
+      border-radius: 10px;
+      margin: 6px 4px;
+      height: calc(100% - 12px);
+      box-shadow: 0 2px 6px rgba(245, 171, 0, 0.4);
+    }
+    .bar-item.highlight.active {
+      background: var(--yellow-hover);
+      color: var(--bg-brown);
+    }
+
+    /* GRID ADAPTATIVO PARA TABLET */
+    @media (min-width: 820px) {
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 360px;
+        gap: 20px;
+      }
+      .grid-cards {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- BARRA SUPERIOR -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-toggle-btn" onclick="toggleDrawer(true)" title="Abrir menú">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+      <div class="topbar-status">
+        <i class="fa-solid fa-store" style="color:var(--yellow-primary);"></i>
+        <span class="status-badge"><i class="fa-solid fa-lock-open"></i> Caja Abierta</span>
+      </div>
+    </div>
+    
+    <div class="user-profile" onclick="showSection('usuarios')">
+      <div class="user-avatar">A</div>
+      <span style="font-weight: 600;">Admin</span>
+      <i class="fa-solid fa-chevron-down" style="font-size: 11px;"></i>
+    </div>
+  </header>
+
+  <!-- OVERLAY Y MENÚ DESPLEGABLE MÓVIL/TABLET -->
+  <div class="drawer-overlay" id="drawerOverlay" onclick="toggleDrawer(false)"></div>
+  <aside class="sidebar-drawer" id="sidebarDrawer">
+    <div>
+      <div class="brand-header">
+        <button class="close-drawer-btn" onclick="toggleDrawer(false)">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+        <img src="imgSuriaves.jfif" alt="Suriaves Logo" class="brand-logo-img" onerror="this.src='https://placehold.co/120x80/3d1c06/f5ab00?text=SURIAVES'">
+        <div class="brand-slogan">¡Sabor que nos une!</div>
+      </div>
+      
+      <ul class="nav-menu">
+        <li class="nav-item active" data-nav="inicio" onclick="selectMenu('inicio')">
+          <i class="fa-solid fa-house"></i> Inicio
+        </li>
+        <li class="nav-item" data-nav="usuarios" onclick="selectMenu('usuarios')">
+          <i class="fa-solid fa-users"></i> Usuarios
+        </li>
+        <li class="nav-item" data-nav="inventario" onclick="selectMenu('inventario')">
+          <i class="fa-solid fa-box"></i> Inventario
+        </li>
+        <li class="nav-item" data-nav="caja" onclick="selectMenu('caja')">
+          <i class="fa-solid fa-sack-dollar"></i> Caja
+        </li>
+        <li class="nav-item" data-nav="facturacion" onclick="selectMenu('facturacion')">
+          <i class="fa-solid fa-file-invoice-dollar"></i> Facturación
+        </li>
+        <li class="nav-item" data-nav="reportes" onclick="selectMenu('reportes')">
+          <i class="fa-solid fa-chart-column"></i> Reportes
+        </li>
+      </ul>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="logout-btn" onclick="alert('Sesión finalizada con éxito.')">
+        <i class="fa-solid fa-right-from-bracket"></i> Cerrar sesión
+      </div>
+    </div>
+  </aside>
+
+  <!-- CONTENIDO VARIABLE -->
+  <main class="content">
+
+    <!-- ================= 1. INICIO ================= -->
+    <section id="sec-inicio" class="view-section active">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title"><i class="fa-solid fa-house"></i> Panel de Inicio</h1>
+          <p class="page-subtitle">Resumen operativo general del restaurante SURIAVES.</p>
+        </div>
+      </div>
+
+      <div class="grid-cards">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:#e3f2fd; color:#1e88e5;"><i class="fa-solid fa-sack-dollar"></i></div>
+          <div class="stat-info">
+            <h3>$1.250.000</h3>
+            <p>Ventas del Día</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:#e8f5e9; color:#43a047;"><i class="fa-solid fa-receipt"></i></div>
+          <div class="stat-info">
+            <h3>35</h3>
+            <p>Pedidos Realizados</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:#fff3e0; color:#fb8c00;"><i class="fa-solid fa-vault"></i></div>
+          <div class="stat-info">
+            <h3>$1.650.000</h3>
+            <p>Saldo Actual en Caja</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:#ffebee; color:#e53935;"><i class="fa-solid fa-triangle-exclamation"></i></div>
+          <div class="stat-info">
+            <h3>2</h3>
+            <p>Alertas de Stock Mínimo</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><i class="fa-solid fa-bolt"></i> Accesos Rápidos</div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <button class="btn btn-primary" onclick="showSection('facturacion')"><i class="fa-solid fa-plus"></i> Nueva Venta</button>
+          <button class="btn btn-secondary" onclick="showSection('caja')"><i class="fa-solid fa-calculator"></i> Arqueo de Caja</button>
+          <button class="btn btn-secondary" onclick="showSection('inventario')"><i class="fa-solid fa-boxes-stacked"></i> Ver Inventario</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 2. USUARIOS ================= -->
+    <section id="sec-usuarios" class="view-section">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title"><i class="fa-solid fa-users"></i> Gestión de Usuarios</h1>
+          <p class="page-subtitle">Administra los usuarios del sistema y asigna sus permisos.</p>
+        </div>
+        <button class="btn btn-primary" onclick="document.getElementById('inputNombreUser').focus()"><i class="fa-solid fa-user-plus"></i> Nuevo usuario</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><i class="fa-solid fa-list"></i> Usuarios Registrados</div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nombre</th>
+                  <th>Rol</th>
+                  <th>Estado</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Administrador</strong><br><small style="color:var(--text-muted);">admin@suriaves.com</small></td>
+                  <td><span class="badge badge-info">Administrador</span></td>
+                  <td><span class="badge badge-success">Activo</span></td>
+                  <td><button class="btn btn-secondary" style="padding: 5px 9px;"><i class="fa-solid fa-pen"></i></button></td>
+                </tr>
+                <tr>
+                  <td><strong>María López</strong><br><small style="color:var(--text-muted);">maria@suriaves.com</small></td>
+                  <td><span class="badge badge-warning">Cajero</span></td>
+                  <td><span class="badge badge-success">Activo</span></td>
+                  <td><button class="btn btn-secondary" style="padding: 5px 9px;"><i class="fa-solid fa-pen"></i></button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><i class="fa-solid fa-user-gear"></i> Registrar / Editar Usuario</div>
+          <div class="form-group">
+            <label class="form-label">Nombre completo *</label>
+            <input type="text" id="inputNombreUser" class="form-control" placeholder="Ej: Juan Pérez">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Usuario o correo *</label>
+            <input type="email" class="form-control" placeholder="Ej: juan@suriaves.com">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Rol *</label>
+            <select class="form-control">
+              <option>Seleccione un rol</option>
+              <option>Administrador</option>
+              <option>Cajero</option>
+              <option>Cocinero</option>
+            </select>
+          </div>
+          <button class="btn btn-primary btn-block" onclick="alert('Usuario guardado')"><i class="fa-solid fa-floppy-disk"></i> Guardar Usuario</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 3. INVENTARIO (EXACTO DE LA MAQUETA WEB) ================= -->
+    <section id="sec-inventario" class="view-section">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title"><i class="fa-solid fa-box"></i> Menú y Gestión de Productos</h1>
+          <p class="page-subtitle">Gestiona los platos y el stock del restaurante SURIAVES.</p>
+        </div>
+        <button class="btn btn-primary" onclick="alert('Formulario de alta de producto')"><i class="fa-solid fa-plus"></i> Nuevo Producto</button>
+      </div>
+
+      <div class="card">
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>SKU</th>
+                <th>Nombre del producto</th>
+                <th>Categoría</th>
+                <th>Precio Unitario</th>
+                <th>Existencia</th>
+                <th>Stock Mínimo</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>SA-101</strong></td>
+                <td><strong>Pollo Asado (Entero)</strong></td>
+                <td>Principales</td>
+                <td>$35.000</td>
+                <td>15</td>
+                <td>10</td>
+                <td><span class="badge badge-success">OK</span></td>
+              </tr>
+              <tr>
+                <td><strong>SB-102</strong></td>
+                <td><strong>Pollo Broaster (4 pzas)</strong></td>
+                <td>Fritos</td>
+                <td>$28.000</td>
+                <td>4</td>
+                <td>5</td>
+                <td><span class="badge badge-danger">Bajo Stock</span></td>
+              </tr>
+              <tr>
+                <td><strong>ACP-105</strong></td>
+                <td><strong>Arroz con Pollo</strong></td>
+                <td>Platos a la Carta</td>
+                <td>$18.000</td>
+                <td>12</td>
+                <td>5</td>
+                <td><span class="badge badge-success">OK</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 4. CAJA ================= -->
+    <section id="sec-caja" class="view-section">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title"><i class="fa-solid fa-sack-dollar"></i> Apertura y Cierre de Caja</h1>
+          <p class="page-subtitle">Gestiona el flujo de dinero, el arqueo diario y la diferencia de efectivo.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <div class="card">
+            <div class="card-title"><i class="fa-solid fa-calculator"></i> Resumen del Día</div>
+            <div class="summary-row"><span>Saldo Inicial (Base):</span> <strong>$200.000</strong></div>
+            <div class="summary-row"><span>Ventas Efectivo:</span> <strong>$750.000</strong></div>
+            <div class="summary-row"><span>Ventas Nequi:</span> <strong>$300.000</strong></div>
+            <div class="summary-row"><span>Ventas Daviplata:</span> <strong>$200.000</strong></div>
+            <div class="summary-row"><span>Salidas / Egresos:</span> <strong style="color:var(--red-danger);">-$50.000</strong></div>
+            <div class="summary-row total">
+              <span>Esperado en Caja (Efectivo):</span>
+              <span style="color:var(--bg-brown);">$900.000</span>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="card-title"><i class="fa-solid fa-lock"></i> Arqueo Físico</div>
+            <div class="form-group">
+              <label class="form-label">Conteo Físico en Efectivo ($) *</label>
+              <input type="number" class="form-control" placeholder="Ej: 900000">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Observaciones de Cierre</label>
+              <textarea class="form-control" placeholder="Motivo de alguna diferencia si la hay..."></textarea>
+            </div>
+            <button class="btn btn-primary btn-block" style="margin-bottom: 10px;" onclick="alert('Imprimiendo tirilla de arqueo...')">
+              <i class="fa-solid fa-print"></i> Imprimir Cierre (Térmica)
+            </button>
+            <button class="btn btn-secondary btn-block" onclick="alert('Cierre confirmado en el sistema.')">
+              <i class="fa-solid fa-box-archive"></i> Confirmar Cierre y Arqueo
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 5. FACTURACIÓN (POS) ================= -->
+    <section id="sec-facturacion" class="view-section">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title"><i class="fa-solid fa-file-invoice-dollar"></i> Facturación y Punto de Venta</h1>
+          <p class="page-subtitle">Registro inmediato de pedidos para el cliente.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><i class="fa-solid fa-cart-shopping"></i> Carrito de Venta</div>
+          <div class="form-group">
+            <input type="text" class="form-control" placeholder="🔍 Buscar plato o producto...">
+          </div>
+          <div class="product-list">
+            <div class="product-item">
+              <div>
+                <strong>Pollo Asado (Entero)</strong>
+                <div style="font-size: 11px; color: var(--text-muted);">$35.000 c/u</div>
+              </div>
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <div class="qty-controls">
+                  <button class="qty-btn" onclick="updateItemCount(this, -1)">-</button>
+                  <input type="text" class="qty-input" value="1" readonly>
+                  <button class="qty-btn" onclick="updateItemCount(this, 1)">+</button>
+                </div>
+                <strong>$35.000</strong>
+              </div>
+            </div>
+            <div class="product-item">
+              <div>
+                <strong>Arroz con Pollo</strong>
+                <div style="font-size: 11px; color: var(--text-muted);">$18.000 c/u</div>
+              </div>
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <div class="qty-controls">
+                  <button class="qty-btn" onclick="updateItemCount(this, -1)">-</button>
+                  <input type="text" class="qty-input" value="2" readonly>
+                  <button class="qty-btn" onclick="updateItemCount(this, 1)">+</button>
+                </div>
+                <strong>$36.000</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><i class="fa-solid fa-receipt"></i> Pago</div>
+          <div class="summary-row"><span>Subtotal:</span> <strong>$71.000</strong></div>
+          <div class="summary-row"><span>Impuestos (INC 8%):</span> <strong>$5.680</strong></div>
+          <div class="summary-row total">
+            <span>Total a Pagar:</span>
+            <span style="color: var(--bg-brown);">$76.680</span>
+          </div>
+          <br>
+          <div class="form-label">Medio de Pago:</div>
+          <div class="payment-methods">
+            <label class="payment-option">
+              <input type="radio" name="pay" checked>
+              <i class="fa-solid fa-money-bill-wave" style="color: var(--green-success);"></i> Efectivo
+            </label>
+            <label class="payment-option">
+              <input type="radio" name="pay">
+              <i class="fa-solid fa-mobile-screen-button" style="color: #6a1b9a;"></i> Nequi
+            </label>
+            <label class="payment-option">
+              <input type="radio" name="pay">
+              <i class="fa-solid fa-wallet" style="color: #e53935;"></i> Daviplata
+            </label>
+          </div>
+          <button class="btn btn-primary btn-block" onclick="alert('Ticket emitido e impreso.')">
+            <i class="fa-solid fa-check"></i> Finalizar e Imprimir Ticket
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 6. REPORTES Y HISTORIAL ================= -->
+    <section id="sec-reportes" class="view-section">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title"><i class="fa-solid fa-chart-column"></i> Historial y Reportes de Ventas</h1>
+          <p class="page-subtitle">Consulta de ventas realizadas y anulación de comprobantes.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><i class="fa-solid fa-clock-rotate-left"></i> Registro de Ventas Recientes</div>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>ID Venta</th>
+                <th>Fecha/Hora</th>
+                <th>Cajero</th>
+                <th>Método Pago</th>
+                <th>Total</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>#VEN-1001</td>
+                <td>15 May 2024, 08:32 AM</td>
+                <td>Admin Pérez</td>
+                <td>Efectivo</td>
+                <td>$41.650</td>
+                <td><span class="badge badge-success">Finalizada</span></td>
+                <td>
+                  <button class="btn btn-secondary" style="padding: 5px 9px;" title="Ver/Imprimir"><i class="fa-solid fa-print"></i></button>
+                  <button class="btn btn-danger" style="padding: 5px 9px;" title="Anular"><i class="fa-solid fa-ban"></i></button>
+                </td>
+              </tr>
+              <tr>
+                <td>#VEN-1002</td>
+                <td>15 May 2024, 09:15 AM</td>
+                <td>Admin Pérez</td>
+                <td>Nequi</td>
+                <td>$76.680</td>
+                <td><span class="badge badge-success">Finalizada</span></td>
+                <td>
+                  <button class="btn btn-secondary" style="padding: 5px 9px;" title="Ver/Imprimir"><i class="fa-solid fa-print"></i></button>
+                  <button class="btn btn-danger" style="padding: 5px 9px;" title="Anular"><i class="fa-solid fa-ban"></i></button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- BARRA INFERIOR DE ACCESO RÁPIDO PARA CELULARES Y TABLETS -->
+  <nav class="bottom-quick-bar">
+    <div class="bar-item active" data-nav="inicio" onclick="selectMenu('inicio')">
+      <i class="fa-solid fa-house"></i>
+      <span>Inicio</span>
+    </div>
+    <div class="bar-item highlight" data-nav="facturacion" onclick="selectMenu('facturacion')">
+      <i class="fa-solid fa-cash-register"></i>
+      <span>Facturar</span>
+    </div>
+    <div class="bar-item" data-nav="inventario" onclick="selectMenu('inventario')">
+      <i class="fa-solid fa-box"></i>
+      <span>Inventario</span>
+    </div>
+    <div class="bar-item" data-nav="caja" onclick="selectMenu('caja')">
+      <i class="fa-solid fa-sack-dollar"></i>
+      <span>Caja</span>
+    </div>
+    <div class="bar-item" data-nav="reportes" onclick="selectMenu('reportes')">
+      <i class="fa-solid fa-chart-column"></i>
+      <span>Reportes</span>
+    </div>
+  </nav>
+
+  <script>
+    // Control de apertura y cierre de drawer lateral
+    function toggleDrawer(isOpen) {
+      const drawer = document.getElementById('sidebarDrawer');
+      const overlay = document.getElementById('drawerOverlay');
+      if (isOpen) {
+        drawer.classList.add('open');
+        overlay.classList.add('active');
+      } else {
+        drawer.classList.remove('open');
+        overlay.classList.remove('active');
+      }
+    }
+
+    // Navegación central unificada entre Secciones
+    function showSection(sectionId) {
+      // 1. Ocultar todas las secciones
+      const sections = document.querySelectorAll('.view-section');
+      sections.forEach(sec => sec.classList.remove('active'));
+
+      // 2. Mostrar sección seleccionada
+      const targetSec = document.getElementById('sec-' + sectionId);
+      if (targetSec) {
+        targetSec.classList.add('active');
+      }
+
+      // 3. Sincronizar estado en menú lateral
+      document.querySelectorAll('.nav-item').forEach(item => {
+        item.classList.remove('active');
+        if (item.getAttribute('data-nav') === sectionId) {
+          item.classList.add('active');
+        }
+      });
+
+      // 4. Sincronizar estado en barra rápida inferior
+      document.querySelectorAll('.bar-item').forEach(item => {
+        item.classList.remove('active');
+        if (item.getAttribute('data-nav') === sectionId) {
+          item.classList.add('active');
+        }
+      });
+
+      // Desplazar suavemente arriba
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Selección desde el menú lateral
+    function selectMenu(sectionId) {
+      showSection(sectionId);
+      toggleDrawer(false);
+    }
+
+    // Control de cantidad en POS
+    function updateItemCount(button, delta) {
+      const input = button.parentElement.querySelector('.qty-input');
+      let val = parseInt(input.value) + delta;
+      if (val < 1) val = 1;
+      input.value = val;
+    }
+  </script>
+</body>
+</html>
